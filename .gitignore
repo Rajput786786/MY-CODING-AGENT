@@ -23,6 +23,8 @@ pnpm-debug.log*
 *.key
 *.keystore
 *.jks
+# ...except the committed DEBUG key, which is intentionally public
+!android/app/lr-debug.p12
 
 # editor / OS
 .vscode/*
