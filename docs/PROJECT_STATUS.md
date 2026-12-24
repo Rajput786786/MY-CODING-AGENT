@@ -70,6 +70,22 @@ distribution (that needs the owner's own keystore — see `BUILD_AND_INSTALL.md`
 - drift mode scores from slides and cannot run away
 - all four cameras cycle and stay finite
 
+## Fixed: the "UNABLE TO START" bug (v0.1.1)
+
+The first APK showed an empty **"UNABLE TO START"** panel covering a perfectly
+healthy game. Cause: `src/style.css` declared `.boot-error { display: flex }`,
+which outranks the browser's built-in `[hidden] { display: none }` rule. The
+full-screen panel therefore sat at `z-index: 100` over the running game at all
+times, with an empty message because nothing had actually failed.
+
+Fix: a global `[hidden] { display: none !important; }` guard, plus a boot
+watchdog and a self-diagnosing error panel (WebGL support, renderer, viewport,
+shell, user agent) so a real failure can never again be silent.
+
+Regression cover: `tests/dom.mjs` asserts that `#boot-error` and `.rotate-hint`
+compute to `display: none` on a healthy boot. Reintroducing the bug fails the
+suite with `got "flex"`.
+
 ## Known limitations
 
 1. **Not yet verified on real Android hardware.** Physics, geometry and session

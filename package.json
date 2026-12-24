@@ -1,14 +1,15 @@
 {
   "name": "lr-motorsport",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "LR MOTORSPORT 3D - offline 3D racing game (Three.js PWA)",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview --host 0.0.0.0",
-    "test": "node tests/smoke.mjs && node tests/session.mjs",
+    "test": "node tests/dom.mjs && node tests/smoke.mjs && node tests/session.mjs",
     "android:sync": "npm run build && npx cap sync android",
-    "android:apk": "cd android && ./gradlew assembleDebug"
+    "android:apk": "cd android && ./gradlew assembleDebug",
+    "test:e2e": "node tests/browser.mjs"
   },
   "repository": {
     "type": "git",
@@ -28,6 +29,9 @@
   },
   "devDependencies": {
     "@capacitor/cli": "^6.2.4",
+    "@sparticuz/chromium": "^131.0.1",
+    "jsdom": "^31.3.0",
+    "puppeteer-core": "^23.11.1",
     "vite": "^8.4.6"
   },
   "private": true,

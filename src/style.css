@@ -368,6 +368,11 @@ input[type="range"]::-moz-range-thumb { width: 15px; height: 15px; border: none;
 .rotate-hint__icon { font-size: 38px; display: block; margin-bottom: 12px; color: var(--red); }
 .rotate-hint p { font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); }
 
+/* `hidden` must always win. Without this the UA `[hidden] { display:none }`
+   rule loses to the class rule below and this full-screen panel would cover
+   the entire game at z-index 100 even though nothing had failed. */
+[hidden] { display: none !important; }
+
 .boot-error {
   position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column;
   align-items: center; justify-content: center; gap: 14px; background: var(--bg); padding: 30px; text-align: center;
