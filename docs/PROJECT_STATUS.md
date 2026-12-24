@@ -32,6 +32,22 @@ Last updated with the first playable build.
 | Coin economy (Phase B) | Off by design; requires explicit owner activation. D6. |
 | Visual damage, nitro, traffic, city map | Optional / Phase C in the PRD. |
 
+## APK build status
+
+The CI pipeline has been run end to end on GitHub:
+
+| Check | Result |
+| --- | --- |
+| Workflow | `Android APK` — success (1 m 23 s) |
+| `npm test` before packaging | passed |
+| Gradle `assembleDebug` | success |
+| Artifact `lr-motorsport-debug-apk` | 5,077,612 bytes, not expired |
+| Retention | 30 days from the run |
+
+Download: GitHub → **Actions** → **Android APK** → newest run → **Artifacts**.
+This is a debug-signed APK: perfect for testing on a phone, not for store
+distribution (that needs the owner's own keystore — see `BUILD_AND_INSTALL.md`).
+
 ## How this build was verified
 
 `npm test` runs two headless suites (no browser required):
