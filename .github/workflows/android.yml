@@ -21,12 +21,18 @@ jobs:
           node-version: 20
           cache: npm
 
-      - uses: actions/setup-java@v4
+      # The ubuntu-latest image already ships the Android SDK; the separate
+      # setup-android action is unnecessary here and fails on this runner.
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
 
-      - uses: android-actions/setup-android@v3
+      - name: Show Android SDK location
+        run: |
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          echo "ANDROID_SDK_ROOT=$ANDROID_SDK_ROOT"
+          ls "$ANDROID_HOME" || true
 
       - name: Install dependencies
         run: npm ci
