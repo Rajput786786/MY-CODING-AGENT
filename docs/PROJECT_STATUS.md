@@ -38,15 +38,29 @@ The CI pipeline has been run end to end on GitHub:
 
 | Check | Result |
 | --- | --- |
-| Workflow | `Android APK` — success (1 m 23 s) |
-| `npm test` before packaging | passed |
+| Workflow | `Android APK` — success (1 m 14 s) |
+| `npm test` before packaging (dom + smoke + session) | passed |
 | Gradle `assembleDebug` | success |
-| Artifact `lr-motorsport-debug-apk` | 5,077,612 bytes, not expired |
+| Artifact `lr-motorsport-debug-apk` | 5,078,307 bytes, not expired |
 | Retention | 30 days from the run |
+
+Run history:
+
+| Run | Duration | Notes |
+| --- | --- | --- |
+| `51555288045` | 1 m 33 s | first APK — shipped the overlay bug |
+| `51557244501` | 11 s | failed: `npm test` broke on Node 20 (jsdom) |
+| `51557429012` | 1 m 21 s | v0.1.1 — overlay bug fixed, Node 22 |
+| `51557800314` | 1 m 14 s | stable debug signing so updates install in place |
 
 Download: GitHub → **Actions** → **Android APK** → newest run → **Artifacts**.
 This is a debug-signed APK: perfect for testing on a phone, not for store
 distribution (that needs the owner's own keystore — see `BUILD_AND_INSTALL.md`).
+
+The debug key lives in `android/app/lr-debug.p12` (alias `androiddebugkey`,
+password `android`). It is committed on purpose so that every CI build shares
+one signature and a new APK installs straight over the previous one. Debug keys
+are public by convention and must never be used for a release build.
 
 ## How this build was verified
 
