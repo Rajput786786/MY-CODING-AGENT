@@ -1,0 +1,18 @@
+{
+  "name": "LR MOTORSPORT 3D",
+  "short_name": "LR Racing",
+  "description": "Premium offline 3D racing game — drag race, drift, speed test and time trial.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "landscape",
+  "background_color": "#07080b",
+  "theme_color": "#0a0b0e",
+  "categories": ["games", "racing"],
+  "icons": [
+    { "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

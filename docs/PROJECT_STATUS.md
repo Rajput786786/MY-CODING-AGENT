@@ -1,0 +1,80 @@
+# Project status
+
+Last updated with the first playable build.
+
+## What works
+
+| Area | State |
+| --- | --- |
+| Boot, splash, cinematic intro (skippable, 7 s) | Working |
+| Main menu, garage, settings | Working |
+| 12 cars, selection, per-car paint, stat bars | Working |
+| Hologram preview (wireframe from the same mesh, scan band) | Working |
+| Two tracks — Nature Run 2.35 km, Airport Runway 2.32 km | Working |
+| Drag Race 400 m vs AI rival, drift, speed test, time trial, free drive | Working |
+| Countdown, HUD, pause, restart, results, personal bests | Working |
+| Four cameras (cockpit, close, far, elevated) | Working |
+| Touch controls + keyboard | Working |
+| Procedural engine / tyre / wind / UI audio, music bed, volume mixing | Working |
+| Versioned local save, corrupt-blob recovery, settings persistence | Working |
+| Quality tiers, automatic device detection | Working |
+| Offline (service worker) | Working in production builds |
+
+## Not built (declared, not hidden)
+
+| Item | Why |
+| --- | --- |
+| **Driver character + enter/exit car animation** (PRD §5) | Largest remaining scope item; does not affect whether driving works. See `DECISIONS.md` D5. |
+| Circuit AI racing (PRD §4) | Only the drag-race rival is implemented. D4. |
+| Wheel / body-part customisation and upgrade tabs (PRD §7) | Paint only. D7. |
+| Real manufacturer car models (PRD §6) | Rights. D1 — original designs delivered instead. |
+| Signed APK in this delivery | No Android SDK here. D2 + `BUILD_AND_INSTALL.md`. |
+| Coin economy (Phase B) | Off by design; requires explicit owner activation. D6. |
+| Visual damage, nitro, traffic, city map | Optional / Phase C in the PRD. |
+
+## How this build was verified
+
+`npm test` runs two headless suites (no browser required):
+
+**`tests/smoke.mjs`**
+- all 12 cars: 4 wheels, bounding box within ±35 % of specification, ~3,200
+  triangles each, no non-finite vertices, stat bars in range
+- both tracks: length, sample density, start pose, lateral projection accuracy
+  (±0.4 m on a 3 m probe), off-road detection
+- all 12 cars, 30 s full-throttle: top speed within 2 % of spec, 0–100 time
+  sane, no NaN, no straight-line drift
+- steering and handbrake produce a real drift (slip ≈ 0.42 rad)
+- off-road reduces speed
+- a pure-pursuit autopilot completes both tracks (max deviation < 0.5 m)
+
+**`tests/session.mjs`**
+- every track × every mode: countdown emits 3–2–1 and exactly one GO, the run
+  finishes (free drive wraps instead), HUD values stay finite, results rows are
+  non-empty, best-record metric is sane
+- drift mode scores from slides and cannot run away
+- all four cameras cycle and stay finite
+
+## Known limitations
+
+1. **Not yet verified on real Android hardware.** Physics, geometry and session
+   logic are covered headlessly; the rendered result has only been checked in a
+   desktop browser. Android 7–16 compatibility cannot be claimed until it has
+   actually been run on devices — do not repeat that claim until then.
+2. **Cockpit camera is approximate** — the interior is low-poly (dash, wheel,
+   seats). It reads correctly but is not a modelled cabin.
+3. **No car-to-car collision.** The drag-race rival can overlap the player.
+4. **No track-edge geometry collision beyond the barrier clamp** — you scrape
+   along the barrier line rather than deforming or stopping hard.
+5. **Hologram is per-part `EdgesGeometry`**, so extremely close inspection shows
+   silhouettes rather than true per-triangle wireframe.
+6. **Service worker only registers in production builds**, by design, so the dev
+   server never serves stale code.
+
+## Suggested next steps, in order
+
+1. Run on a real Android device; fix whatever the Low tier exposes.
+2. Driver character with enter/exit sequence (the last big PRD gap).
+3. Circuit AI using the existing waypoint spline.
+4. Wheel and body-part customisation.
+5. Capacitor + CI APK (see `BUILD_AND_INSTALL.md`).
+6. Only then, Phase B economy on the owner's explicit instruction.
