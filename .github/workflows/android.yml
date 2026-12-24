@@ -18,7 +18,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: npm
 
       # The ubuntu-latest image already ships the Android SDK; the separate
@@ -38,7 +38,19 @@ jobs:
         run: npm ci
 
       - name: Verify game logic before packaging
-        run: npm test
+        run: |
+          set +e
+          npm test > test.log 2>&1
+          code=$?
+          cat test.log
+          if [ $code -ne 0 ]; then
+            # surface the failing lines as annotations: job logs are not always
+            # retrievable from the API, annotations always are
+            grep -E "FAIL|Error|error|not found|Cannot" test.log | head -20 | while IFS= read -r line; do
+              echo "::error::$line"
+            done
+            exit $code
+          fi
 
       - name: Build web bundle
         run: npm run build
