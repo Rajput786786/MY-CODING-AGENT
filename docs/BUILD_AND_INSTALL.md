@@ -26,67 +26,55 @@ first load. This is a real install, not a bookmark.
 requires HTTPS or `localhost`; over plain LAN HTTP the game still runs, but
 offline caching will not register.
 
-## 3. Build a real APK
+## 3. Get a real APK — no local Android SDK needed
 
-Requires: Node 18+, JDK 17, Android SDK (command-line tools are enough).
+The Capacitor Android project is **already committed** (`android/`), and
+`.github/workflows/android.yml` builds a debug APK on every push. A debug APK is
+signed with the standard debug key, so it installs straight onto your phone
+without any keystore, secrets or account setup.
 
-```bash
-npm install
-npm run build
+1. Push this branch to GitHub.
+2. Open the repo → **Actions** → **Android APK** → the newest run.
+3. Download the artifact **`lr-motorsport-debug-apk`** (a `.zip`).
+4. Unzip, copy `LR-MOTORSPORT-3D-xxxxxxx.apk` to the phone, tap it, allow
+   "install from unknown sources".
 
-npm i -D @capacitor/cli
-npm i @capacitor/core @capacitor/android
+The workflow runs `npm test` first, so a broken build never gets packaged.
 
-npx cap init "LR MOTORSPORT" com.lrmotorsport.game --web-dir=dist
-npx cap add android
-npx cap sync android
-```
+## 4. Build the APK locally
 
-`capacitor.config.json` should look like this before you sync:
-
-```json
-{
-  "appId": "com.lrmotorsport.game",
-  "appName": "LR MOTORSPORT",
-  "webDir": "dist",
-  "android": { "allowMixedContent": false },
-  "server": { "androidScheme": "https" }
-}
-```
-
-Then:
+Requires: JDK 17 and the Android SDK.
 
 ```bash
-cd android
-./gradlew assembleDebug          # build/app/outputs/apk/debug/app-debug.apk
-./gradlew assembleRelease        # needs a signing config — see below
+npm ci
+npm run build && npx cap sync android     # or: npm run android:sync
+cd android && ./gradlew assembleDebug     # -> app/build/outputs/apk/debug/app-debug.apk
 ```
 
-### Signing a release build
+### Signed release build
+
+A release APK needs its own keystore (debug keys are not acceptable for
+distribution):
 
 ```bash
 keytool -genkey -v -keystore lr-release.jks -keyalg RSA -keysize 2048 \
         -validity 10000 -alias lr
 ```
 
-Add to `android/app/build.gradle` (or `android/key.properties` + the standard
-snippet), keep `lr-release.jks` and its passwords **out of Git** — `.gitignore`
-already blocks `*.jks` and `*.keystore`.
+Keep `lr-release.jks` and its passwords **out of Git** — `.gitignore` already
+blocks `*.jks` and `*.keystore`. Pass the signing config to Gradle via
+`android/key.properties`, or use the injected-signing flags shown in the
+commented block at the bottom of `android.yml`.
 
-## 4. Build the APK in CI (no local Android SDK)
+### Build configuration already set
 
-`.github/workflows/android.yml` is included. Push a tag and it produces a signed
-APK as a downloadable artifact. It needs three repository secrets:
-
-| Secret | Meaning |
-| --- | --- |
-| `ANDROID_KEYSTORE_BASE64` | `base64 -w0 lr-release.jks` |
-| `ANDROID_KEYSTORE_PASSWORD` | keystore password |
-| `ANDROID_KEY_ALIAS` / `ANDROID_KEY_PASSWORD` | alias and key password |
-
-The workflow uses Capacitor's own `android` project, so run `npx cap add android`
-once locally and commit the generated `android/` folder first (it is excluded by
-`.gitignore` until you do — remove those three ignore lines when you adopt it).
+| Setting | Value | Why |
+| --- | --- | --- |
+| `applicationId` | `com.lrmotorsport.game` | |
+| `minSdkVersion` | 24 (Android 7.0) | matches the spec's Android 7 floor |
+| `targetSdkVersion` | 34 | |
+| Orientation | `sensorLandscape` | the game is landscape-only |
+| Launcher icons | generated from the LR logo | all densities + adaptive |
 
 ## 5. Verifying a build before you hand it out
 

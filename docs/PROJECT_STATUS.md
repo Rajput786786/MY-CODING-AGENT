@@ -28,7 +28,7 @@ Last updated with the first playable build.
 | Circuit AI racing (PRD §4) | Only the drag-race rival is implemented. D4. |
 | Wheel / body-part customisation and upgrade tabs (PRD §7) | Paint only. D7. |
 | Real manufacturer car models (PRD §6) | Rights. D1 — original designs delivered instead. |
-| Signed APK in this delivery | No Android SDK here. D2 + `BUILD_AND_INSTALL.md`. |
+| Signed **release** APK | Debug APK now builds in CI with no secrets. A Play-ready release APK needs your own keystore. |
 | Coin economy (Phase B) | Off by design; requires explicit owner activation. D6. |
 | Visual damage, nitro, traffic, city map | Optional / Phase C in the PRD. |
 

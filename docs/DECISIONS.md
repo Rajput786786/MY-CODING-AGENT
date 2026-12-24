@@ -35,19 +35,26 @@ this can be revisited.
 
 ---
 
-## D2 — Installable PWA instead of a pre-built APK in this delivery
+## D2 — Installable PWA + CI-built APK, not a pre-built APK file
 
 **PRD asks for:** an installable Android APK in the delivery package.
 
-**Built instead:** a production PWA that installs to the Android home screen,
-runs full-screen, and works fully offline.
+**Built instead:** two working install paths —
+1. a production PWA that installs to the Android home screen, runs full-screen
+   and works fully offline, and
+2. a committed Capacitor Android project plus a GitHub Actions workflow that
+   builds a real, installable **debug APK** on every push, with no keystore or
+   secrets required.
 
-**Why:** this build environment has no Java/Android SDK/Gradle, so an APK cannot
-be compiled or signed here. Shipping a fake or unsigned binary would be worse
-than saying so.
+**Why no APK file in the repository itself:** this build environment has no
+Java, no Android SDK, and no network access to Google's SDK repository, so no
+`.apk` can be compiled or signed here. Committing a binary produced elsewhere
+would be unverifiable; committing the project and the pipeline means the APK is
+built reproducibly by CI from exactly this source.
 
-**Consequence:** a real signed APK is two commands plus a CI run away. The exact
-steps and a ready GitHub Actions workflow are in `BUILD_AND_INSTALL.md`.
+**Consequence:** the first push triggers the build and the APK is downloadable
+from the Actions artifact. A Play-ready *release* APK still needs the owner's
+own signing keystore.
 
 ---
 

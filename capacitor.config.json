@@ -1,0 +1,12 @@
+{
+  "appId": "com.lrmotorsport.game",
+  "appName": "LR MOTORSPORT",
+  "webDir": "dist",
+  "android": {
+    "allowMixedContent": false,
+    "backgroundColor": "#07080b"
+  },
+  "server": {
+    "androidScheme": "https"
+  }
+}
